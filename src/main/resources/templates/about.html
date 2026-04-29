@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>About Placify - Job Portal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 40px;
+        }
+        .feature-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .feature-list li {
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+        }
+        .feature-list li::before {
+            content: '✨';
+            margin-right: 15px;
+            font-size: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="nav-top">
+        <a href="/" class="nav-logo">PLACIFY</a>
+        <div class="nav-links">
+            <a th:href="@{/}">Home</a>
+            <a th:href="@{/jobs/category/IT & Software}">Jobs</a>
+            <a th:href="@{/about}">About Us</a>
+            <div sec:authorize="!isAuthenticated()">
+                <a th:href="@{/login}">Login/Register</a>
+            </div>
+            <div sec:authorize="isAuthenticated()">
+                <a sec:authorize="hasRole('STUDENT')" th:href="@{/student/dashboard}">Dashboard</a>
+                <a sec:authorize="hasRole('EMPLOYER')" th:href="@{/employer/dashboard}">Dashboard</a>
+                <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/dashboard}">Console</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container fade-in" style="padding-top: 100px; padding-bottom: 50px;">
+        <div class="glass-panel" style="padding: 0; overflow: hidden; display: flex; flex-direction: row; flex-wrap: wrap;">
+            
+            <!-- LEFT SIDE: Image -->
+            <div style="flex: 1; min-width: 300px; position: relative;">
+                <img th:src="@{/images/robot.png}" alt="Futuristic AI Robot" style="width: 100%; height: 100%; object-fit: cover; border-right: 1px solid var(--glass-border);">
+                <!-- Fallback gradient if image missing -->
+                <div style="position: absolute; top:0; left:0; width:100%; height:100%; background: linear-gradient(135deg, rgba(78,84,200,0.4), rgba(142,45,226,0.4)); pointer-events: none;"></div>
+            </div>
+
+            <!-- RIGHT SIDE: Content -->
+            <div style="flex: 1.5; padding: 50px; min-width: 300px;">
+                <h1 style="color: white; font-size: 3rem; margin-bottom: 20px; background: linear-gradient(to right, #00f2fe, #4facfe); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">About Placify</h1>
+                <p style="color: var(--text-muted); font-size: 1.1rem; line-height: 1.8; margin-bottom: 30px;">
+                    Placify is a next-generation job portal designed to connect talented individuals with top companies. Our platform simplifies hiring through smart filtering, AI-driven insights, and seamless application experiences.
+                </p>
+
+                <h3 style="color: white; font-size: 1.5rem; margin-bottom: 10px; border-left: 4px solid var(--accent-blue); padding-left: 10px;">Our Mission</h3>
+                <p style="color: var(--text-muted); margin-bottom: 25px;">To help students and professionals achieve their career dreams.</p>
+
+                <h3 style="color: white; font-size: 1.5rem; margin-bottom: 10px; border-left: 4px solid var(--accent-purple); padding-left: 10px;">Our Vision</h3>
+                <p style="color: var(--text-muted); margin-bottom: 25px;">To build the most intelligent and user-friendly job platform.</p>
+
+                <h3 style="color: white; font-size: 1.5rem; margin-bottom: 15px; border-left: 4px solid var(--accent-green); padding-left: 10px;">Why Placify?</h3>
+                <ul class="feature-list" style="color: var(--text-muted);">
+                    <li><strong style="color: white;">Smart job recommendations:</strong> Find roles that perfectly align with your skills.</li>
+                    <li><strong style="color: white;">AI-powered resume analyzer:</strong> Instant feedback on your CV's impact.</li>
+                    <li><strong style="color: white;">Easy application process:</strong> Apply with a single click in a modern interface.</li>
+                    <li><strong style="color: white;">Real-time tracking:</strong> Transparent tracking from applied to hired.</li>
+                </ul>
+            </div>
+
+        </div>
+    </div>
+</body>
+</html>

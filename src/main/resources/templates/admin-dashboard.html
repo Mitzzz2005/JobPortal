@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Admin Dashboard - Placify</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-top: 20px;
+        }
+        .nav-card {
+            text-align: center;
+            padding: 40px 20px;
+            text-decoration: none;
+            color: var(--text-main);
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .nav-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px var(--primary-glow);
+            border-color: var(--secondary);
+            background: linear-gradient(180deg, rgba(78, 84, 200, 0.1) 0%, rgba(20, 25, 40, 0.4) 100%);
+        }
+        .nav-card h2 {
+            margin-top: 20px;
+            margin-bottom: 10px;
+            color: white;
+            font-size: 1.5rem;
+        }
+        .nav-card p {
+            color: var(--text-muted);
+            margin: 0;
+            font-size: 0.95rem;
+        }
+        .icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            background: linear-gradient(to right, var(--accent-blue), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        /* Specialized Stat Card borders for admin */
+        .stat-box-blue { border-top: 3px solid var(--accent-blue); }
+        .stat-box-green { border-top: 3px solid var(--accent-green); }
+        .stat-box-purple { border-top: 3px solid var(--accent-purple); }
+    </style>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-logo">Placify</div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a th:href="@{/admin/dashboard}" class="nav-link active">Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a th:href="@{/admin/users}" class="nav-link">Manage Users</a>
+                </li>
+                <li class="nav-item">
+                    <a th:href="@{/admin/jobs}" class="nav-link">Manage Jobs</a>
+                </li>
+                <li class="nav-item">
+                    <a th:href="@{/admin/applications}" class="nav-link">All Applications</a>
+                </li>
+                <li class="nav-item" style="margin-top: 30px;">
+                    <a th:href="@{/logout}" class="nav-link" style="color: var(--accent-red);" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">Logout</a>
+                    <form id="logout-form" th:action="@{/logout}" method="POST" style="display: none;"></form>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="top-header">
+                <div class="welcome-text">
+                    <h1>System Console</h1>
+                    <p>Overview of the entire Placify platform.</p>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="glass-panel stat-card stat-box-blue">
+                    <h3 class="stat-value" th:text="${totalUsers}">0</h3>
+                    <div class="stat-label">Total Users</div>
+                </div>
+                <div class="glass-panel stat-card stat-box-green">
+                    <h3 class="stat-value" th:text="${totalJobs}">0</h3>
+                    <div class="stat-label">Total Jobs</div>
+                </div>
+                <div class="glass-panel stat-card stat-box-purple">
+                    <h3 class="stat-value" th:text="${totalApplications}">0</h3>
+                    <div class="stat-label">Total Applications</div>
+                </div>
+            </div>
+
+            <h2 style="margin-top: 40px; margin-bottom: 20px;">Quick Access</h2>
+            <div class="nav-grid">
+                <a th:href="@{/admin/users}" class="glass-panel nav-card">
+                    <div class="icon">👥</div>
+                    <h2>Manage Users</h2>
+                    <p>View, block, or delete student and employer accounts.</p>
+                </a>
+                <a th:href="@{/admin/jobs}" class="glass-panel nav-card">
+                    <div class="icon">💼</div>
+                    <h2>Manage Jobs</h2>
+                    <p>Post new jobs, view all postings, and manage their status.</p>
+                </a>
+                <a th:href="@{/admin/applications}" class="glass-panel nav-card">
+                    <div class="icon">📄</div>
+                    <h2>View Applications</h2>
+                    <p>Review all job applications submitted across the platform.</p>
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

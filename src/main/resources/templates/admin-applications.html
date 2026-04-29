@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>All Applications - Placify</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-logo">Placify</div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a th:href="@{/admin/dashboard}" class="nav-link">Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a th:href="@{/admin/users}" class="nav-link">Manage Users</a>
+                </li>
+                <li class="nav-item">
+                    <a th:href="@{/admin/jobs}" class="nav-link">Manage Jobs</a>
+                </li>
+                <li class="nav-item">
+                    <a th:href="@{/admin/applications}" class="nav-link active">All Applications</a>
+                </li>
+                <li class="nav-item" style="margin-top: 30px;">
+                    <a th:href="@{/logout}" class="nav-link" style="color: var(--accent-red);" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">Logout</a>
+                    <form id="logout-form" th:action="@{/logout}" method="POST" style="display: none;"></form>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="top-header">
+                <div class="welcome-text">
+                    <h1>Global Applications</h1>
+                    <p>Log of all applications submitted in the system.</p>
+                </div>
+            </div>
+
+            <div class="glass-panel" style="padding: 30px;">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Applicant</th>
+                                <th>Role Applied For</th>
+                                <th>Company</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="app : ${applications}">
+                                <td th:text="'#' + ${app.id}"></td>
+                                <td><strong style="color: white;" th:text="${app.user.name}"></strong></td>
+                                <td th:text="${app.job.title}"></td>
+                                <td th:text="${app.job.employer.name}"></td>
+                                <td th:text="${app.appliedDate}"></td>
+                                <td>
+                                    <span th:class="'badge status-' + ${app.status}" th:text="${app.status}"></span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

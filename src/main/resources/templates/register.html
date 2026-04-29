@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Register - Placify</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="auth-wrapper">
+        <div class="glass-panel auth-card" style="max-width: 550px; text-align: left;">
+            <h2 style="text-align: center;">Join Placify</h2>
+            
+            <div th:if="${error}" class="alert alert-error">
+                <span th:text="${error}"></span>
+            </div>
+
+            <form th:action="@{/register}" th:object="${user}" method="post">
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" th:field="*{name}" required placeholder="John Doe">
+                    <div style="color: #ff4b2b; font-size: 0.8rem; margin-top: 4px;" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" th:field="*{email}" required placeholder="john@example.com">
+                    <div style="color: #ff4b2b; font-size: 0.8rem; margin-top: 4px;" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" th:field="*{password}" required placeholder="At least 6 characters">
+                    <div style="color: #ff4b2b; font-size: 0.8rem; margin-top: 4px;" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="role">Account Type</label>
+                    <select id="role" th:field="*{role}" required>
+                        <option value="STUDENT">Student / Job Seeker</option>
+                        <option value="EMPLOYER">Employer / Company</option>
+                    </select>
+                    <div style="color: #ff4b2b; font-size: 0.8rem; margin-top: 4px;" th:if="${#fields.hasErrors('role')}" th:errors="*{role}"></div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label for="phone">Phone (Optional)</label>
+                        <input type="text" id="phone" th:field="*{phone}" placeholder="+1 234...">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="location">Location (Optional)</label>
+                        <input type="text" id="location" th:field="*{location}" placeholder="City, Country">
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">Create Profile</button>
+            </form>
+            
+            <div style="margin-top: 25px; color: var(--text-muted); font-size: 0.9rem; text-align: center;">
+                <p>Already have an account? <a th:href="@{/login}" style="color: var(--accent-blue); text-decoration: none; font-weight: 600;">Login here</a></p>
+                <p><a th:href="@{/}" style="color: var(--text-muted); text-decoration: none;">&larr; Back to Home</a></p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

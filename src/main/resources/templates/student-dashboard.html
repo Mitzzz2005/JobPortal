@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Student Dashboard - Placify</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-logo">Placify</div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a th:href="@{/student/dashboard}" class="nav-link active">Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a th:href="@{/student/jobs}" class="nav-link">Browse Jobs</a>
+                </li>
+                <li class="nav-item">
+                    <a th:href="@{/student/applications}" class="nav-link">My Applications</a>
+                </li>
+                <li class="nav-item" style="margin-top: 30px;">
+                    <a th:href="@{/logout}" class="nav-link" style="color: var(--accent-red);" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">Logout</a>
+                    <form id="logout-form" th:action="@{/logout}" method="POST" style="display: none;"></form>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="top-header">
+                <div class="welcome-text">
+                    <h1>Welcome, <span th:text="${user.name}"></span></h1>
+                    <p>Let's find your dream job today.</p>
+                </div>
+            </div>
+
+            <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+            <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="glass-panel stat-card">
+                    <h3 class="stat-value" th:text="${appliedCount}">0</h3>
+                    <div class="stat-label">Jobs Applied</div>
+                </div>
+                <div class="glass-panel stat-card" style="display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, rgba(78, 84, 200, 0.2), rgba(143, 148, 251, 0.2));">
+                    <a th:href="@{/student/jobs}" class="btn btn-outline" style="border-color: var(--accent-blue);">Browse Openings &rarr;</a>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 30px;">
+                <!-- Profile Edit Form -->
+                <div class="glass-panel" style="padding: 30px;">
+                    <h2 style="margin-bottom: 25px; border-bottom: 1px solid var(--glass-border); padding-bottom: 15px;">Profile Information</h2>
+                    <form th:action="@{/student/profile}" method="post">
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" name="name" th:value="${user.name}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email (Cannot be changed)</label>
+                            <input type="email" th:value="${user.email}" disabled style="opacity: 0.6; cursor: not-allowed;">
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div class="form-group">
+                                <label>Phone</label>
+                                <input type="text" name="phone" th:value="${user.phone}">
+                            </div>
+                            <div class="form-group">
+                                <label>Location</label>
+                                <input type="text" name="location" th:value="${user.location}">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Skills (Comma separated)</label>
+                            <input type="text" name="skills" th:value="${user.skills}" placeholder="e.g. Java, Python, React">
+                            <div style="margin-top: 10px;" th:if="${user.skills != null and !user.skills.isEmpty()}">
+                                <span class="badge badge-skill" th:each="skill : ${#strings.arraySplit(user.skills, ',')}" th:text="${skill.trim()}"></span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>About Me / Bio</label>
+                            <textarea name="bio" rows="4" th:text="${user.bio}"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Save Profile</button>
+                    </form>
+                </div>
+
+                <!-- Resume Upload -->
+                <div class="glass-panel" style="padding: 30px; height: fit-content;">
+                    <h2 style="margin-bottom: 25px; border-bottom: 1px solid var(--glass-border); padding-bottom: 15px;">Resume</h2>
+                    
+                    <div th:if="${user.resumePath != null}" style="margin-bottom: 20px; padding: 15px; background: rgba(0, 176, 155, 0.1); border-radius: 8px;">
+                        <p style="margin: 0; color: var(--accent-green);">✓ Resume uploaded successfully</p>
+                    </div>
+                    <div th:if="${user.resumePath == null}" style="margin-bottom: 20px; padding: 15px; background: rgba(247, 183, 51, 0.1); border-radius: 8px;">
+                        <p style="margin: 0; color: #fc4a1a;">⚠️ No resume uploaded yet</p>
+                    </div>
+                    
+                    <form th:action="@{/student/upload-resume}" method="post" enctype="multipart/form-data">
+                        <div class="form-group">
+                            <label>Upload PDF or DOCX (Max 10MB)</label>
+                            <input type="file" name="file" accept=".pdf,.doc,.docx" required style="padding: 10px; background: rgba(0,0,0,0.2); width: 100%;">
+                        </div>
+                        <button type="submit" class="btn btn-success" style="width: 100%;">Upload Resume</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Login - Placify</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="auth-wrapper">
+        <div class="glass-panel auth-card">
+            <h2>Welcome Back</h2>
+            
+            <div th:if="${param.error}" class="alert alert-error">
+                Invalid email or password.
+            </div>
+            <div th:if="${param.logout}" class="alert alert-success">
+                You have been logged out securely.
+            </div>
+            <div th:if="${param.success}" class="alert alert-success">
+                Registration successful! Please login.
+            </div>
+
+            <form th:action="@{/login}" method="post">
+                <div class="form-group" style="text-align: left;">
+                    <label for="username">Email Address</label>
+                    <input type="text" id="username" name="username" required autofocus placeholder="name@domain.com">
+                </div>
+                <div class="form-group" style="text-align: left;">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required placeholder="Enter your password">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">Login</button>
+            </form>
+            
+            <div style="margin-top: 25px; color: var(--text-muted); font-size: 0.9rem;">
+                <p>Don't have an account? <a th:href="@{/register}" style="color: var(--accent-blue); text-decoration: none; font-weight: 600;">Create Profile</a></p>
+                <p><a th:href="@{/}" style="color: var(--text-muted); text-decoration: none;">&larr; Back to Home</a></p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

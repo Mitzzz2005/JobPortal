@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title th:text="${categoryName} + ' Jobs - Placify'">Category Jobs</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="nav-top">
+        <a href="/" class="nav-logo">PLACIFY</a>
+        <div class="nav-links">
+            <div sec:authorize="!isAuthenticated()">
+                <a th:href="@{/login}">Login</a>
+                <a th:href="@{/register}">Register</a>
+            </div>
+            <div sec:authorize="isAuthenticated()">
+                <a th:href="@{/student/dashboard}">Back to Dashboard</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container" style="padding-top: 100px; padding-bottom: 50px;">
+        <div class="glass-panel" style="padding: 40px; margin-bottom: 40px; text-align: center; border-bottom: 3px solid var(--accent-blue);">
+            <h1 style="color: white; font-size: 2.5rem; margin-bottom: 10px;" th:text="${categoryName} + ' Jobs'">Category Jobs</h1>
+            <p style="color: var(--text-muted); font-size: 1.1rem;">Explore open roles in <span th:text="${categoryName}"></span></p>
+        </div>
+
+        <div th:if="${#lists.isEmpty(jobs)}" class="glass-panel" style="padding: 40px; text-align: center;">
+            <h3 style="color: var(--text-muted);">No jobs found in this category.</h3>
+            <p>Please check back later or explore other categories.</p>
+            <a th:href="@{/}" class="btn btn-primary" style="margin-top: 15px;">Browse Other Categories</a>
+        </div>
+
+        <div class="job-grid" th:unless="${#lists.isEmpty(jobs)}">
+            <div th:each="job : ${jobs}" class="glass-panel job-card">
+                <h3 class="job-title" th:text="${job.title}">Job Title</h3>
+                
+                <div class="job-meta">
+                    <span th:if="${job.employer != null}">🏢 <span th:text="${job.employer.name}"></span></span>
+                    <span>📍 <span th:text="${job.location}"></span></span>
+                    <span>💰 <span th:text="${job.salary}"></span></span>
+                    <span>💼 <span th:text="${job.jobType}"></span></span>
+                </div>
+                
+                <div class="job-skills">
+                    <span class="badge badge-skill" th:each="skill : ${#strings.arraySplit(job.skills, ',')}" th:text="${skill.trim()}"></span>
+                </div>
+                
+                <p th:text="${job.description}" style="white-space: pre-wrap; color: var(--text-muted); font-size: 0.95rem; margin-bottom: 20px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;"></p>
+                
+                <div style="margin-top: auto; padding-top: 15px; border-top: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-size: 0.8rem; color: var(--text-muted);">Posted: <span th:text="${job.postedDate}"></span></span>
+                    
+                    <a th:href="@{'/jobs/apply/' + ${job.id}}" class="btn btn-success" style="padding: 8px 16px;">Apply Now</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Job Applicants - Placify</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .applicant-card {
+            display: flex;
+            gap: 30px;
+            padding: 25px;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+        .applicant-card:hover {
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border-color: rgba(255,255,255,0.2);
+        }
+        .applicant-info {
+            flex: 3;
+        }
+        .applicant-actions {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 15px;
+            padding-left: 30px;
+            border-left: 1px solid var(--glass-border);
+        }
+        .cover-letter {
+            background: rgba(0,0,0,0.3);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+        .user-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+            font-size: 0.9rem;
+        }
+        .user-details p {
+            margin: 5px 0;
+            color: var(--text-muted);
+        }
+        .user-details strong {
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-logo">Placify</div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a th:href="@{/employer/dashboard}" class="nav-link active">Dashboard</a>
+                </li>
+                <li class="nav-item" style="margin-top: 30px;">
+                    <a th:href="@{/logout}" class="nav-link" style="color: var(--accent-red);" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">Logout</a>
+                    <form id="logout-form" th:action="@{/logout}" method="POST" style="display: none;"></form>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="top-header">
+                <div class="welcome-text">
+                    <h1>Applicants for: <span th:text="${job.title}" style="color: var(--accent-blue);"></span></h1>
+                    <p>
+                        <a th:href="@{/employer/dashboard}" style="color: var(--text-muted); text-decoration: none;">&larr; Back to Dashboard</a>
+                    </p>
+                </div>
+            </div>
+
+            <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+            <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+            <div th:if="${#lists.isEmpty(applications)}" class="glass-panel" style="padding: 40px; text-align: center;">
+                <h3 style="color: var(--text-muted);">No applications yet.</h3>
+                <p>Applications will appear here once candidates apply.</p>
+            </div>
+
+            <div th:each="app : ${applications}" class="glass-panel applicant-card">
+                <div class="applicant-info">
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--glass-border); padding-bottom: 15px;">
+                        <h3 style="margin: 0; font-size: 1.5rem; color: white;" th:text="${app.user.name}"></h3>
+                        <span th:class="'badge status-' + ${app.status}" th:text="${app.status}"></span>
+                    </div>
+                    
+                    <div class="user-details">
+                        <p><strong>Email:</strong> <span th:text="${app.user.email}"></span></p>
+                        <p><strong>Phone:</strong> <span th:text="${app.user.phone}"></span></p>
+                        <p><strong>Location:</strong> <span th:text="${app.user.location}"></span></p>
+                        <p><strong>Skills:</strong> <span th:text="${app.user.skills}"></span></p>
+                    </div>
+
+                    <div class="cover-letter">
+                        <strong style="color: white; display: block; margin-bottom: 8px;">Cover Letter / Pitch:</strong>
+                        <span th:text="${app.coverLetter}" style="white-space: pre-wrap;"></span>
+                    </div>
+                </div>
+                
+                <div class="applicant-actions">
+                    <div th:if="${app.user.resumePath != null}">
+                        <a th:href="@{'/uploads/' + ${app.user.resumePath}}" target="_blank" class="btn btn-outline" style="width: 100%; display: block;">View Resume</a>
+                    </div>
+                    <div th:if="${app.user.resumePath == null}" style="text-align: center;">
+                        <span class="badge badge-yellow">No Resume</span>
+                    </div>
+                    
+                    <form th:action="@{'/employer/applications/' + ${app.id} + '/status'}" method="post" style="display: flex; flex-direction: column; gap: 10px;">
+                        <button type="submit" name="status" value="SHORTLISTED" class="btn btn-success" th:disabled="${app.status.name() == 'SHORTLISTED'}">Shortlist</button>
+                        <button type="submit" name="status" value="REJECTED" class="btn btn-danger" th:disabled="${app.status.name() == 'REJECTED'}">Reject</button>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Manage Users - Placify</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-logo">Placify</div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a th:href="@{/admin/dashboard}" class="nav-link">Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a th:href="@{/admin/users}" class="nav-link active">Manage Users</a>
+                </li>
+                <li class="nav-item">
+                    <a th:href="@{/admin/jobs}" class="nav-link">Manage Jobs</a>
+                </li>
+                <li class="nav-item">
+                    <a th:href="@{/admin/applications}" class="nav-link">All Applications</a>
+                </li>
+                <li class="nav-item" style="margin-top: 30px;">
+                    <a th:href="@{/logout}" class="nav-link" style="color: var(--accent-red);" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">Logout</a>
+                    <form id="logout-form" th:action="@{/logout}" method="POST" style="display: none;"></form>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="top-header">
+                <div class="welcome-text">
+                    <h1>Manage Users</h1>
+                    <p>Administrate all students and employers.</p>
+                </div>
+            </div>
+
+            <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+            <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+            <div class="glass-panel" style="padding: 30px; margin-bottom: 40px;">
+                <h2 style="border-bottom: 1px solid var(--glass-border); padding-bottom: 15px; margin-bottom: 20px;">Students / Job Seekers</h2>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Location</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="student : ${students}">
+                                <td th:text="'#' + ${student.id}"></td>
+                                <td><strong style="color: white;" th:text="${student.name}"></strong></td>
+                                <td th:text="${student.email}"></td>
+                                <td th:text="${student.phone}"></td>
+                                <td th:text="${student.location}"></td>
+                                <td>
+                                    <form th:action="@{'/admin/users/delete/' + ${student.id}}" method="post" onsubmit="return confirm('Permanently delete this user?');">
+                                        <button type="submit" class="btn btn-danger" style="padding: 6px 12px; font-size: 0.85rem;">Remove</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="glass-panel" style="padding: 30px;">
+                <h2 style="border-bottom: 1px solid var(--glass-border); padding-bottom: 15px; margin-bottom: 20px;">Employers / Companies</h2>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Company Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Location</th>
+                                <th>Jobs Posted</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="employer : ${employers}">
+                                <td th:text="'#' + ${employer.id}"></td>
+                                <td><strong style="color: white;" th:text="${employer.name}"></strong></td>
+                                <td th:text="${employer.email}"></td>
+                                <td th:text="${employer.phone}"></td>
+                                <td th:text="${employer.location}"></td>
+                                <td>
+                                    <span class="badge badge-skill" th:text="${#lists.size(employer.postedJobs)}"></span>
+                                </td>
+                                <td>
+                                    <form th:action="@{'/admin/users/delete/' + ${employer.id}}" method="post" onsubmit="return confirm('Delete this employer AND all their job postings?');">
+                                        <button type="submit" class="btn btn-danger" style="padding: 6px 12px; font-size: 0.85rem;">Remove</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</body>
+</html>
