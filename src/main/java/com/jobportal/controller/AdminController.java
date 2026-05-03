@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/admin")
@@ -33,10 +35,27 @@ public class AdminController {
 
     @GetMapping("/dashboard")
     public String dashboard(Model model) {
+        List<Job> allJobs = jobService.getAllJobs();
+        List<Job> activeJobs = jobService.getAllActiveJobs();
+
         model.addAttribute("totalUsers", userService.findAll().size());
-        model.addAttribute("totalJobs", jobService.getAllJobs().size());
+        model.addAttribute("totalJobs", allJobs.size());
+        model.addAttribute("activeJobs", activeJobs.size());
         model.addAttribute("totalApplications", applicationService.findAll().size());
-        
+
+        // Jobs per category
+        Map<String, Long> categoryCounts = allJobs.stream()
+                .filter(j -> j.getCategory() != null)
+                .collect(Collectors.groupingBy(Job::getCategory, Collectors.counting()));
+        model.addAttribute("categoryCounts", categoryCounts);
+
+        // 5 most recently posted jobs for quick overview
+        List<Job> recentJobs = allJobs.stream()
+                .sorted(java.util.Comparator.comparing(Job::getId).reversed())
+                .limit(5)
+                .collect(Collectors.toList());
+        model.addAttribute("recentJobs", recentJobs);
+
         return "admin-dashboard";
     }
 

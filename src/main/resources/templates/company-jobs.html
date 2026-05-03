@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Company Jobs - Placify</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/chatbot.css}">
+    <style>
+        .company-header {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 40px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+        .company-logo-large {
+            width: 120px;
+            height: 120px;
+            object-fit: contain;
+            border-radius: 15px;
+            background: white;
+            padding: 15px;
+        }
+        .job-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.3s ease;
+        }
+        .job-card:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-logo">Placify</div>
+            <ul class="nav-menu">
+                <li class="nav-item"><a th:href="@{/student/dashboard}" class="nav-link">Dashboard</a></li>
+                <li class="nav-item"><a th:href="@{/student/jobs}" class="nav-link">Browse Jobs</a></li>
+                <li class="nav-item"><a th:href="@{/student/applications}" class="nav-link">My Applications</a></li>
+                <li class="nav-item"><a th:href="@{/student/resume-analyzer}" class="nav-link">Resume Analyzer ✨</a></li>
+                <li class="nav-item"><a th:href="@{/student/interview-practice}" class="nav-link">Interview Practice 🎤</a></li>
+                <li class="nav-item"><a th:href="@{/student/companies}" class="nav-link active">Popular Companies 🏢</a></li>
+                <li class="nav-item" style="margin-top: 30px;">
+                    <a th:href="@{/logout}" class="nav-link" style="color: var(--accent-red);" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">Logout</a>
+                    <form id="logout-form" th:action="@{/logout}" method="POST" style="display: none;"></form>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="company-header" th:if="${company != null}">
+                <img th:src="${company.logoUrl != null ? company.logoUrl : 'https://cdn-icons-png.flaticon.com/512/4091/4091968.png'}" alt="Logo" class="company-logo-large">
+                <div>
+                    <h1 th:text="${company.name}" style="color: white; margin-bottom: 10px;"></h1>
+                    <p th:text="${company.location}" style="color: var(--accent-blue); margin-bottom: 15px;"></p>
+                    <div style="color: #ffc107;">
+                        <span th:each="i : ${#numbers.sequence(1, 5)}" th:text="${i <= company.rating ? '★' : '☆'}"></span>
+                        <span style="color: var(--text-muted); margin-left: 10px;" th:text="${company.reviewCount} + ' Reviews'"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="top-header" th:if="${company == null}">
+                <div class="welcome-text">
+                    <h1 style="color: var(--accent-red);">Company Not Found</h1>
+                    <p>The company you are looking for does not exist or has been removed.</p>
+                    <a th:href="@{/student/companies}" class="btn btn-outline" style="margin-top: 20px;">Back to Companies</a>
+                </div>
+            </div>
+
+            <div th:if="${company != null}">
+                <h2 style="color: white; margin-bottom: 25px; border-bottom: 1px solid var(--glass-border); padding-bottom: 10px;">
+                    Available Jobs at <span th:text="${company.name}" style="color: var(--accent-blue);"></span>
+                </h2>
+
+                <div th:each="job : ${jobs}" class="job-card">
+                    <div>
+                        <h3 th:text="${job.title}" style="color: white; margin-bottom: 8px;"></h3>
+                        <div style="display: flex; gap: 15px; color: var(--text-muted); font-size: 0.9rem;">
+                            <span>📍 <span th:text="${job.location}"></span></span>
+                            <span>💼 <span th:text="${job.category}"></span></span>
+                            <span>💰 <span th:text="${job.salary}"></span></span>
+                        </div>
+                    </div>
+                    <a th:href="@{/jobs/apply/{id}(id=${job.id})}" class="btn btn-primary">Apply Now</a>
+                </div>
+                
+                <div th:if="${jobs.isEmpty()}" style="padding: 60px; text-align: center; color: var(--text-muted); background: rgba(0,0,0,0.1); border-radius: 12px; border: 1px dashed var(--glass-border);">
+                    <p style="font-size: 1.2rem;">No active job openings at the moment.</p>
+                    <p style="margin-top: 10px;">Check back later or explore other companies.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Chatbot UI -->
+    <div class="chatbot-container">
+        <div id="chatbot-bubble" class="chatbot-bubble">💬</div>
+        <div id="chatbot-window" class="chatbot-window">
+            <div class="chat-header">
+                <div style="width: 10px; height: 10px; background: #10b981; border-radius: 50%;"></div>
+                <h3>Placify AI Assistant</h3>
+            </div>
+            <div id="chat-messages" class="chat-messages">
+                <div class="message bot">Hi there! How can I help you find your dream job today?</div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="chat-input" placeholder="Type a message...">
+                <button id="chat-send-btn">➤</button>
+            </div>
+        </div>
+    </div>
+    <script th:src="@{/js/chatbot.js}"></script>
+</body>
+</html>

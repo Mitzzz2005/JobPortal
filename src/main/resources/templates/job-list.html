@@ -3,6 +3,7 @@
 <head>
     <title>Browse Jobs - Placify</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/chatbot.css}">
     <style>
         .filter-bar {
             display: flex;
@@ -64,6 +65,15 @@
                 <li class="nav-item">
                     <a th:href="@{/student/applications}" class="nav-link">My Applications</a>
                 </li>
+                <li class="nav-item">
+                    <a th:href="@{/student/resume-analyzer}" class="nav-link">Resume Analyzer ✨</a>
+                </li>
+                <li class="nav-item">
+                    <a th:href="@{/student/interview-practice}" class="nav-link">Interview Practice 🎤</a>
+                </li>
+                <li class="nav-item">
+                    <a th:href="@{/student/companies}" class="nav-link">Popular Companies 🏢</a>
+                </li>
                 <li class="nav-item" style="margin-top: 30px;">
                     <a th:href="@{/logout}" class="nav-link" style="color: var(--accent-red);" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">Logout</a>
                     <form id="logout-form" th:action="@{/logout}" method="POST" style="display: none;"></form>
@@ -107,7 +117,7 @@
                         <span>💼 <span th:text="${job.jobType}"></span></span>
                     </div>
                     
-                    <div class="job-skills">
+                    <div class="job-skills" th:if="${job.skills != null and !#strings.isEmpty(job.skills)}">
                         <span class="badge badge-skill" th:each="skill : ${#strings.arraySplit(job.skills, ',')}" th:text="${skill.trim()}"></span>
                     </div>
                     
@@ -121,5 +131,24 @@
             </div>
         </div>
     </div>
+
+    <!-- AI Chatbot UI -->
+    <div class="chatbot-container">
+        <div id="chatbot-bubble" class="chatbot-bubble">💬</div>
+        <div id="chatbot-window" class="chatbot-window">
+            <div class="chat-header">
+                <div style="width: 10px; height: 10px; background: #10b981; border-radius: 50%;"></div>
+                <h3>Placify AI Assistant</h3>
+            </div>
+            <div id="chat-messages" class="chat-messages">
+                <div class="message bot">Hi there! How can I help you find your dream job today?</div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="chat-input" placeholder="Type a message...">
+                <button id="chat-send-btn">➤</button>
+            </div>
+        </div>
+    </div>
+    <script th:src="@{/js/chatbot.js}"></script>
 </body>
 </html>

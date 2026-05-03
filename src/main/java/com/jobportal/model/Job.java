@@ -42,6 +42,10 @@ public class Job {
     @JoinColumn(name = "employer_id", nullable = false)
     private User employer;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "company_id")
+    private Company company;
+
     @OneToMany(mappedBy = "job", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Application> applications = new ArrayList<>();
 
@@ -71,6 +75,8 @@ public class Job {
     public void setCategory(String category) { this.category = category; }
     public User getEmployer() { return employer; }
     public void setEmployer(User employer) { this.employer = employer; }
+    public Company getCompany() { return company; }
+    public void setCompany(Company company) { this.company = company; }
     public List<Application> getApplications() { return applications; }
     public void setApplications(List<Application> applications) { this.applications = applications; }
 

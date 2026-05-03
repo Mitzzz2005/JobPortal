@@ -46,10 +46,15 @@ public class SecurityConfig {
             .csrf(AbstractHttpConfigurer::disable) // Disable CSRF for simplicity and H2 console
             .headers(headers -> headers.frameOptions(HeadersConfigurer.FrameOptionsConfig::disable)) // For H2 console
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/", "/register", "/login", "/css/**", "/js/**", "/uploads/**", "/h2-console/**").permitAll()
+                .requestMatchers("/", "/register", "/login", "/css/**", "/js/**", "/images/**", "/uploads/**", "/h2-console/**",
+                        "/about", "/jobs/**", "/api/jobs/**", "/api/resume/**", "/student/jobs", "/student/resume-analyzer",
+                        "/student/interview-practice", "/api/interview/**",
+                        "/student/companies/**", "/api/companies/**",
+                        "/api/chat").permitAll()
                 .requestMatchers("/student/**").hasRole("STUDENT")
                 .requestMatchers("/employer/**").hasRole("EMPLOYER")
                 .requestMatchers("/admin/**").hasRole("ADMIN")
+                .requestMatchers("/applications/**").authenticated()
                 .anyRequest().authenticated()
             )
             .formLogin(form -> form

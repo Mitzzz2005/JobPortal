@@ -82,6 +82,37 @@
             <h2 style="text-align: center; margin-bottom: 10px; color: white;">Apply for <span th:text="${job.title}" style="color: var(--accent-blue);"></span></h2>
             <p style="text-align: center; color: var(--text-muted); margin-bottom: 30px;" th:text="${job.employer.name} + ' - ' + ${job.location}"></p>
 
+            <!-- MATCH SCORE UI -->
+            <div style="background: rgba(0, 0, 0, 0.2); padding: 20px; border-radius: 8px; margin-bottom: 30px; border: 1px solid var(--glass-border);">
+                <h3 style="margin-bottom: 15px; color: white;">✨ Check Your Job Match Score</h3>
+                <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                    <input type="text" id="manualSkillsInput" placeholder="Enter your skills (comma-separated, e.g. Java, SQL)" style="flex: 1; padding: 10px; border-radius: 5px; border: 1px solid var(--glass-border); background: rgba(0,0,0,0.3); color: white;" th:value="${user != null ? user.skills : ''}">
+                    <button type="button" class="btn btn-primary" onclick="calculateMatchScore()" id="calcMatchBtn">Check Match</button>
+                </div>
+                
+                <div id="matchResultBox" style="display: none; padding: 15px; border-radius: 8px; background: rgba(0, 242, 254, 0.1); border: 1px solid rgba(0, 242, 254, 0.2);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <div>
+                            <span style="font-size: 1.1rem; color: white;">You match <strong id="matchFraction" style="color: var(--accent-blue);"></strong> required skills</span>
+                        </div>
+                        <div style="background: var(--accent-blue); color: white; font-weight: bold; padding: 5px 15px; border-radius: 20px;">
+                            Match Score: <span id="matchScorePercent"></span>%
+                        </div>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div>
+                            <strong style="color: var(--accent-green); display: block; margin-bottom: 8px;">✅ Matched Skills:</strong>
+                            <div id="matchedSkillsList" style="color: var(--text-muted); font-size: 0.9rem;"></div>
+                        </div>
+                        <div>
+                            <strong style="color: #fc4a1a; display: block; margin-bottom: 8px;">⚠️ Missing Skills:</strong>
+                            <div id="missingSkillsList" style="color: var(--text-muted); font-size: 0.9rem;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
 
             <div class="progress-bar">
@@ -203,6 +234,55 @@
             document.getElementById('indicator-' + (step + 1)).classList.remove('active');
             document.getElementById('indicator-' + step).classList.remove('completed');
             document.getElementById('indicator-' + step).classList.add('active');
+        }
+
+        async function calculateMatchScore() {
+            const btn = document.getElementById('calcMatchBtn');
+            const skillsInput = document.getElementById('manualSkillsInput').value;
+            const jobId = [[${job.id}]];
+            
+            btn.textContent = 'Calculating...';
+            btn.disabled = true;
+            
+            try {
+                let url = `/api/jobs/${jobId}/match`;
+                if (skillsInput.trim()) {
+                    url += `?userSkills=${encodeURIComponent(skillsInput)}`;
+                }
+                
+                const response = await fetch(url);
+                if (response.ok) {
+                    const result = await response.json();
+                    displayMatchResult(result);
+                } else {
+                    alert('Error calculating match score');
+                }
+            } catch (error) {
+                alert('Network error calculating match score');
+            } finally {
+                btn.textContent = 'Check Match';
+                btn.disabled = false;
+            }
+        }
+        
+        function displayMatchResult(result) {
+            document.getElementById('matchResultBox').style.display = 'block';
+            document.getElementById('matchFraction').textContent = `${result.matchedCount}/${result.totalRequired}`;
+            document.getElementById('matchScorePercent').textContent = result.matchScore;
+            
+            const matchedList = document.getElementById('matchedSkillsList');
+            if (result.matchedSkills && result.matchedSkills.length > 0) {
+                matchedList.innerHTML = result.matchedSkills.map(s => `<span class="badge" style="background: rgba(0, 242, 254, 0.2); border: 1px solid rgba(0, 242, 254, 0.4); margin: 2px;">${s}</span>`).join('');
+            } else {
+                matchedList.innerHTML = 'None';
+            }
+            
+            const missingList = document.getElementById('missingSkillsList');
+            if (result.missingSkills && result.missingSkills.length > 0) {
+                missingList.innerHTML = result.missingSkills.map(s => `<span class="badge" style="background: rgba(252, 74, 26, 0.1); border: 1px solid rgba(252, 74, 26, 0.3); color: #fc4a1a; margin: 2px;">${s}</span>`).join('');
+            } else {
+                missingList.innerHTML = 'None. You match perfectly!';
+            }
         }
     </script>
 </body>

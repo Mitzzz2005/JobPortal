@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Interview Practice - Placify</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/chatbot.css}">
+    <style>
+        .practice-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+        .question-card {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 20px;
+            display: none; /* hidden by default until a role is selected */
+        }
+        .question-card.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        .feedback-box {
+            display: none;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            background: rgba(0, 242, 254, 0.1);
+            border: 1px solid rgba(0, 242, 254, 0.2);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-logo">Placify</div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a th:href="@{/student/dashboard}" class="nav-link">Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a th:href="@{/student/jobs}" class="nav-link">Browse Jobs</a>
+                </li>
+                <li class="nav-item">
+                    <a th:href="@{/student/applications}" class="nav-link">My Applications</a>
+                </li>
+                <li class="nav-item">
+                    <a th:href="@{/student/resume-analyzer}" class="nav-link">Resume Analyzer ✨</a>
+                </li>
+                <li class="nav-item">
+                    <a th:href="@{/student/interview-practice}" class="nav-link active">Interview Practice 🎤</a>
+                </li>
+                <li class="nav-item">
+                    <a th:href="@{/student/companies}" class="nav-link">Popular Companies 🏢</a>
+                </li>
+                <li class="nav-item" style="margin-top: 30px;">
+                    <a th:href="@{/logout}" class="nav-link" style="color: var(--accent-red);" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">Logout</a>
+                    <form id="logout-form" th:action="@{/logout}" method="POST" style="display: none;"></form>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="top-header">
+                <div class="welcome-text">
+                    <h1>Interview Practice Module</h1>
+                    <p>Practice answering common interview questions for your desired role.</p>
+                </div>
+            </div>
+
+            <div class="practice-container">
+                <div class="glass-panel" style="padding: 30px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; border-bottom: 1px solid var(--glass-border); padding-bottom: 15px;">
+                        <h2 style="color: white;">Select a Role to Practice</h2>
+                        <select id="roleSelect" onchange="loadQuestions()" style="padding: 10px; background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); color: white; border-radius: 8px; min-width: 200px;">
+                            <option value="">-- Choose Role --</option>
+                            <option th:each="role : ${roles}" th:value="${role}" th:text="${role}"></option>
+                        </select>
+                    </div>
+
+                    <div id="questionArea" class="question-card">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+                            <span style="color: var(--accent-blue); font-weight: bold;">Question <span id="qIndex">1</span>/<span id="qTotal">1</span></span>
+                            <span class="badge" id="roleBadge"></span>
+                        </div>
+                        
+                        <h3 id="questionText" style="color: white; margin-bottom: 20px; font-size: 1.4rem;"></h3>
+                        
+                        <div class="form-group">
+                            <label>Your Answer:</label>
+                            <textarea id="answerText" rows="6" placeholder="Type your answer here..." style="width: 100%; padding: 15px; border-radius: 8px; border: 1px solid var(--glass-border); background: rgba(0,0,0,0.3); color: white;"></textarea>
+                        </div>
+                        
+                        <div style="display: flex; gap: 15px; margin-top: 20px;">
+                            <button class="btn btn-primary" id="submitBtn" onclick="evaluateAnswer()">Submit Answer</button>
+                            <button class="btn btn-outline" id="nextBtn" onclick="nextQuestion()" style="display: none;">Next Question &rarr;</button>
+                        </div>
+
+                        <!-- Feedback Box -->
+                        <div id="feedbackBox" class="feedback-box">
+                            <h4 style="color: var(--accent-blue); margin-bottom: 10px;">Evaluation Result</h4>
+                            <p id="feedbackMessage" style="color: white; margin-bottom: 15px; font-size: 1.1rem;"></p>
+                            
+                            <div id="missingKeywordsSection" style="display: none;">
+                                <strong style="color: #fc4a1a; display: block; margin-bottom: 8px;">Concepts you missed:</strong>
+                                <div id="missingKeywordsList" style="margin-bottom: 10px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="emptyState" style="text-align: center; padding: 40px; color: var(--text-muted);">
+                        Please select a role from the dropdown above to begin your practice session.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Chatbot UI -->
+    <div class="chatbot-container">
+        <div id="chatbot-bubble" class="chatbot-bubble">💬</div>
+        <div id="chatbot-window" class="chatbot-window">
+            <div class="chat-header">
+                <div style="width: 10px; height: 10px; background: #10b981; border-radius: 50%;"></div>
+                <h3>Placify AI Assistant</h3>
+            </div>
+            <div id="chat-messages" class="chat-messages">
+                <div class="message bot">Hi there! How can I help you find your dream job today?</div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="chat-input" placeholder="Type a message...">
+                <button id="chat-send-btn">➤</button>
+            </div>
+        </div>
+    </div>
+    <script th:src="@{/js/chatbot.js}"></script>
+</body>
+    <script>
+        let currentQuestions = [];
+        let currentIndex = 0;
+
+        async function loadQuestions() {
+            const role = document.getElementById('roleSelect').value;
+            if (!role) {
+                document.getElementById('questionArea').classList.remove('active');
+                document.getElementById('emptyState').style.display = 'block';
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/interview/questions?role=${encodeURIComponent(role)}`);
+                if (response.ok) {
+                    currentQuestions = await response.json();
+                    currentIndex = 0;
+                    
+                    document.getElementById('emptyState').style.display = 'none';
+                    document.getElementById('questionArea').classList.add('active');
+                    
+                    showCurrentQuestion();
+                }
+            } catch (error) {
+                alert("Failed to load questions");
+            }
+        }
+
+        function showCurrentQuestion() {
+            const q = currentQuestions[currentIndex];
+            document.getElementById('qIndex').textContent = (currentIndex + 1);
+            document.getElementById('qTotal').textContent = currentQuestions.length;
+            document.getElementById('roleBadge').textContent = q.role;
+            document.getElementById('questionText').textContent = q.question;
+            
+            // Reset state
+            document.getElementById('answerText').value = '';
+            document.getElementById('answerText').disabled = false;
+            document.getElementById('feedbackBox').style.display = 'none';
+            document.getElementById('submitBtn').style.display = 'inline-block';
+            
+            // Show next button only if there are more questions
+            document.getElementById('nextBtn').style.display = 'none';
+        }
+
+        async function evaluateAnswer() {
+            const answer = document.getElementById('answerText').value.trim();
+            if (!answer) {
+                alert("Please enter an answer first!");
+                return;
+            }
+
+            const q = currentQuestions[currentIndex];
+            const requestPayload = {
+                answer: answer,
+                keywords: q.keywords
+            };
+
+            const btn = document.getElementById('submitBtn');
+            btn.textContent = 'Evaluating...';
+            btn.disabled = true;
+
+            try {
+                const response = await fetch('/api/interview/evaluate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestPayload)
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    displayFeedback(result);
+                    
+                    document.getElementById('answerText').disabled = true;
+                    btn.style.display = 'none';
+                    
+                    if (currentIndex < currentQuestions.length - 1) {
+                        document.getElementById('nextBtn').style.display = 'inline-block';
+                    }
+                }
+            } catch (error) {
+                alert("Evaluation failed.");
+            } finally {
+                btn.textContent = 'Submit Answer';
+                btn.disabled = false;
+            }
+        }
+
+        function displayFeedback(result) {
+            const box = document.getElementById('feedbackBox');
+            box.style.display = 'block';
+            
+            document.getElementById('feedbackMessage').textContent = result.feedback;
+            
+            const missingSection = document.getElementById('missingKeywordsSection');
+            const missingList = document.getElementById('missingKeywordsList');
+            
+            if (result.missingKeywords && result.missingKeywords.length > 0) {
+                missingSection.style.display = 'block';
+                missingList.innerHTML = result.missingKeywords.map(k => 
+                    `<span class="badge" style="background: rgba(252, 74, 26, 0.1); border: 1px solid rgba(252, 74, 26, 0.3); color: #fc4a1a; margin: 2px;">${k}</span>`
+                ).join('');
+            } else {
+                missingSection.style.display = 'none';
+            }
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            if (currentIndex < currentQuestions.length) {
+                showCurrentQuestion();
+            }
+        }
+    </script>
+</body>
+</html>

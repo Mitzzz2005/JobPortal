@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Popular Companies - Placify</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/chatbot.css}">
+    <style>
+        .company-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+        }
+        .company-card {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+        .company-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-blue);
+        }
+        .company-logo {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            border-radius: 12px;
+            background: white;
+            padding: 10px;
+            margin-bottom: 15px;
+        }
+        .rating-stars {
+            color: #ffc107;
+            margin: 10px 0;
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-logo">Placify</div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a th:href="@{/student/dashboard}" class="nav-link">Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a th:href="@{/student/jobs}" class="nav-link">Browse Jobs</a>
+                </li>
+                <li class="nav-item">
+                    <a th:href="@{/student/applications}" class="nav-link">My Applications</a>
+                </li>
+                <li class="nav-item">
+                    <a th:href="@{/student/resume-analyzer}" class="nav-link">Resume Analyzer ✨</a>
+                </li>
+                <li class="nav-item">
+                    <a th:href="@{/student/interview-practice}" class="nav-link">Interview Practice 🎤</a>
+                </li>
+                <li class="nav-item">
+                    <a th:href="@{/student/companies}" class="nav-link active">Popular Companies 🏢</a>
+                </li>
+                <li class="nav-item" style="margin-top: 30px;">
+                    <a th:href="@{/logout}" class="nav-link" style="color: var(--accent-red);" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">Logout</a>
+                    <form id="logout-form" th:action="@{/logout}" method="POST" style="display: none;"></form>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="top-header">
+                <div class="welcome-text">
+                    <h1>Popular Companies</h1>
+                    <p>Discover top-rated companies and their active job openings.</p>
+                </div>
+            </div>
+
+            <div class="company-grid">
+                <div th:each="company : ${companies}" class="company-card">
+                    <img th:src="${company.logoUrl != null ? company.logoUrl : 'https://cdn-icons-png.flaticon.com/512/4091/4091968.png'}" alt="Logo" class="company-logo">
+                    <h3 th:text="${company.name}" style="color: white; margin-bottom: 5px;"></h3>
+                    <p th:text="${company.location}" style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;"></p>
+                    
+                    <div class="rating-stars">
+                        <span th:each="i : ${#numbers.sequence(1, 5)}" th:text="${i <= company.rating ? '★' : '☆'}"></span>
+                        <span style="color: var(--text-muted); font-size: 0.8rem;" th:text="'(' + ${company.reviewCount} + ' reviews)'"></span>
+                    </div>
+                    
+                    <a th:href="@{/student/companies/{id}(id=${company.id})}" class="btn btn-outline" style="width: 100%; margin-top: 15px;">View Jobs</a>
+                </div>
+            </div>
+            
+            <div th:if="${companies.isEmpty()}" style="text-align: center; padding: 50px; color: var(--text-muted);">
+                <p>No companies found at the moment.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Chatbot UI -->
+    <div class="chatbot-container">
+        <div id="chatbot-bubble" class="chatbot-bubble">💬</div>
+        <div id="chatbot-window" class="chatbot-window">
+            <div class="chat-header">
+                <div style="width: 10px; height: 10px; background: #10b981; border-radius: 50%;"></div>
+                <h3>Placify AI Assistant</h3>
+            </div>
+            <div id="chat-messages" class="chat-messages">
+                <div class="message bot">Hi there! How can I help you find your dream job today?</div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="chat-input" placeholder="Type a message...">
+                <button id="chat-send-btn">➤</button>
+            </div>
+        </div>
+    </div>
+    <script th:src="@{/js/chatbot.js}"></script>
+</body>
+</html>

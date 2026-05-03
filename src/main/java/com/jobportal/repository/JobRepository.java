@@ -12,6 +12,7 @@ import java.util.List;
 @Repository
 public interface JobRepository extends JpaRepository<Job, Long> {
     List<Job> findByEmployer(User employer);
+    List<Job> findByCompanyId(Long companyId);
     List<Job> findByActiveTrue();
     List<Job> findByCategoryAndActiveTrue(String category);
 

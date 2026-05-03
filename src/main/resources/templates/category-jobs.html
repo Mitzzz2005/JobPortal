@@ -41,7 +41,7 @@
                     <span>💼 <span th:text="${job.jobType}"></span></span>
                 </div>
                 
-                <div class="job-skills">
+                <div class="job-skills" th:if="${job.skills != null and !#strings.isEmpty(job.skills)}">
                     <span class="badge badge-skill" th:each="skill : ${#strings.arraySplit(job.skills, ',')}" th:text="${skill.trim()}"></span>
                 </div>
                 
